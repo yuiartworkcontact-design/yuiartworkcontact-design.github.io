@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAVA予約状況</title>
+<style>
+  :root{
+    --accent:#e8590c;
+    --accent-soft:#f76707;
+    --coral:#fa5252;
+    --ink:#3d2c29;
+    --muted:#9a7b72;
+    --line:#f3ddd3;
+    --card:#fffaf7;
+    --bg:#fff6f0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);
+    font-size:14px;line-height:1.6;
+    padding:28px 18px 40px;
+  }
+  .wrap{max-width:480px;margin:0 auto}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .sun{flex:0 0 auto}
+  h1{font-size:19px;font-weight:700;letter-spacing:.04em}
+  .updated{color:var(--muted);font-size:12px;margin-bottom:22px}
+  h2{font-size:13px;color:var(--accent);letter-spacing:.12em;margin:26px 0 12px;font-weight:700}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;margin-bottom:12px;
+  }
+  .date{font-size:15px;font-weight:700}
+  .date .wd{color:var(--accent-soft);margin-left:4px}
+  .date .wd.sat{color:#4dabf7}
+  .date .wd.sun{color:var(--coral)}
+  .time{font-size:13px;color:var(--ink);margin-top:2px}
+  .lesson{font-size:15px;font-weight:700;margin-top:8px}
+  .meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .chip{
+    display:inline-block;font-size:11px;font-weight:700;color:#fff;
+    background:var(--accent-soft);border-radius:999px;padding:2px 10px;margin-top:8px;
+  }
+  .chip.wait{background:#fab005;color:#5c3d00}
+  .chip.done{background:#ced4da;color:#495057}
+  .empty{color:var(--muted);font-size:13.5px;padding:8px 2px}
+  .toggles{display:flex;gap:10px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+  .toggle{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
+    border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:8px 6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);
+    transition:all .15s ease;-webkit-tap-highlight-color:transparent;
+  }
+  .toggle svg{width:19px;height:19px;flex:0 0 auto}
+  .toggle.off{opacity:.38}
+  .toggle.on{border-color:var(--accent-soft);background:#fff1e6;color:var(--accent)}
+  .toggle:active{transform:scale(.97)}
+  .toggle .st{font-size:11px;font-weight:700}
+  .note{color:var(--muted);font-size:11.5px;margin-top:10px;text-align:center}
+  .recent .card{padding:12px 16px}
+  footer{margin-top:34px;color:var(--muted);font-size:11.5px;text-align:center;line-height:1.8}
+  .loading{color:var(--muted);font-size:13px;padding:20px 2px}
+  .error{color:var(--coral);font-size:13px;padding:20px 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="sun" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+      <defs>
+        <radialGradient id="sg" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffd43b"/>
+          <stop offset="55%" stop-color="#f76707"/>
+          <stop offset="100%" stop-color="#e03131"/>
+        </radialGradient>
+      </defs>
+      <circle cx="16" cy="16" r="8" fill="url(#sg)"/>
+      <g stroke="#f76707" stroke-width="2" stroke-linecap="round">
+        <line x1="16" y1="2" x2="16" y2="5"/><line x1="16" y1="27" x2="16" y2="30"/>
+        <line x1="2" y1="16" x2="5" y2="16"/><line x1="27" y1="16" x2="30" y2="16"/>
+        <line x1="6" y1="6" x2="8" y2="8"/><line x1="24" y1="24" x2="26" y2="26"/>
+        <line x1="26" y1="6" x2="24" y2="8"/><line x1="8" y1="24" x2="6" y2="26"/>
+      </g>
+    </svg>
+    <h1>LAVA予約状況</h1>
+  </header>
+  <div class="updated" id="updated">読み込み中…</div>
+
+  <h2>今後の予約</h2>
+  <div id="upcoming"><div class="loading">読み込み中…</div></div>
+  <div class="note">挙手ボタンをタップすると、予約したかどうかを共有できます</div>
+
+  <h2>直近の受講</h2>
+  <div id="recent" class="recent"><div class="loading">読み込み中…</div></div>
+
+  <footer>朝・10時・13時・夜に更新しています</footer>
+</div>
+
+<script>
+const SHEET_ID = "1odvOqp-TC0n9lxfFiyWQUXqm0gPm2djVCHHXXzFUaFY";
+const FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSd5kwDVT9CngPtDqiB1p_Fbtxd4FB-4xFR_HrX1xGkSYGWkFg/formResponse";
+const ENTRY = { name: "entry.2069525719", lesson: "entry.1794586042", state: "entry.1951196711" };
+const PEOPLE = ["かわち", "そばじまさん"];
+
+const HAND_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.5 2.2c.5 0 .9.4.9.9v5.6c.3-.2.6-.3 1-.3.5 0 .9.4.9.9v.4c.2-.2.5-.3.8-.3.5 0 .9.4.9.9v4.9c0 3.9-2.6 6.6-6.2 6.6-2.5 0-4.1-1-5.5-3L3.7 15c-.3-.4-.2-1 .2-1.3.4-.3 1-.2 1.3.2l1.5 2.1V6.1c0-.5.4-.9.9-.9s.9.4.9.9V4.9c0-.5.4-.9.9-.9s.9.4.9.9v1.2V3.1c0-.5.4-.9.9-.9z"/></svg>';
+
+function gvizUrl(sheet, headers){
+  return "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+    "/gviz/tq?tqx=out:json&headers=" + headers + "&sheet=" + encodeURIComponent(sheet) +
+    "&_=" + Date.now();
+}
+async function fetchGviz(sheet, headers){
+  const res = await fetch(gvizUrl(sheet, headers));
+  if(!res.ok) throw new Error("http " + res.status);
+  const text = await res.text();
+  const m = text.match(/setResponse\(([\s\S]*)\)\s*;?\s*$/);
+  if(!m) throw new Error("parse");
+  return JSON.parse(m[1]);
+}
+function cellVal(c){
+  if(!c) return "";
+  if(c.f != null) return String(c.f);
+  if(c.v == null) return "";
+  if(typeof c.v === "string" && c.v.startsWith("Date(")){
+    const p = c.v.slice(5,-1).split(",").map(Number);
+    const d = new Date(p[0], p[1], p[2] || 1, p[3] || 0, p[4] || 0, p[5] || 0);
+    const pad = n => String(n).padStart(2,"0");
+    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+  }
+  if(Array.isArray(c.v)) return c.v.map(n => String(n).padStart(2,"0")).join(":");
+  return String(c.v);
+}
+function rowsOf(data){
+  return (data.table.rows || []).map(r => (r.c || []).map(cellVal));
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function fmtDate(ds){
+  const m = String(ds).match(/(\d{4})-(\d{2})-(\d{2})/);
+  if(!m) return ds;
+  return Number(m[2]) + "月" + Number(m[3]) + "日";
+}
+function lessonKey(r){ return r.date + " " + r.start + " " + r.lesson; }
+
+let friendState = {}; // key: name + "|" + lessonKey -> "on"/"off"
+
+async function loadResponses(){
+  try{
+    const data = await fetchGviz("フォームの回答 1", 1);
+    const rows = rowsOf(data);
+    const next = {};
+    for(const row of rows){
+      const name = row[1], lesson = row[2], state = row[3];
+      if(!name || name === "テスト") continue;
+      if(!PEOPLE.includes(name)) continue;
+      next[name + "|" + lesson] = state;
+    }
+    friendState = next;
+  }catch(e){ /* 回答タブが読めない場合は全員オフのまま */ }
+}
+
+function toggleBtn(name, r){
+  const on = friendState[name + "|" + lessonKey(r)] === "on";
+  return '<button type="button" class="toggle ' + (on ? "on" : "off") + '" data-name="' + esc(name) +
+    '" data-lesson="' + esc(lessonKey(r)) + '" data-on="' + (on ? "1" : "0") + '">' +
+    HAND_SVG + '<span>' + esc(name) + '</span><span class="st">' + (on ? "予約済み" : "未予約") + '</span></button>';
+}
+function cardHtml(r, withToggles){
+  const wdClass = r.weekday === "土" ? " sat" : (r.weekday === "日" ? " sun" : "");
+  let chip = "";
+  const st = r.intensity_status || "";
+  const waitM = st.match(/キャンセル待ち\s*(\d+)\s*番目/);
+  if(waitM) chip = '<span class="chip wait">キャンセル待ち ' + waitM[1] + '番目</span>';
+  else if(/受講済み/.test(st)) chip = '<span class="chip done">受講済み</span>';
+  const intensity = st.replace(/・?キャンセル待ち\s*\d+\s*番目/, "").replace(/・?受講済み/, "");
+  let html = '<div class="card">' +
+    '<div class="date">' + esc(fmtDate(r.date)) + '<span class="wd' + wdClass + '">' + esc(r.weekday) + '曜</span></div>' +
+    '<div class="time">' + esc(r.start) + '〜' + esc(r.end) + '</div>' +
+    '<div class="lesson">' + esc(r.lesson) + '</div>' +
+    '<div class="meta">' + esc(r.store) + (r.instructor ? '・' + esc(r.instructor) : '') + (intensity ? '・' + esc(intensity) : '') + '</div>' +
+    chip;
+  if(withToggles){
+    html += '<div class="toggles">' + PEOPLE.map(n => toggleBtn(n, r)).join("") + '</div>';
+  }
+  return html + '</div>';
+}
+
+let upcomingData = [];
+function render(){
+  const up = document.getElementById("upcoming");
+  if(!upcomingData.length){
+    up.innerHTML = '<div class="empty">今のところ予約はありません</div>';
+  }else{
+    up.innerHTML = upcomingData.map(r => cardHtml(r, true)).join("");
+    up.querySelectorAll(".toggle").forEach(btn => {
+      btn.addEventListener("click", () => onToggle(btn));
+    });
+  }
+}
+function onToggle(btn){
+  const name = btn.dataset.name;
+  const lesson = btn.dataset.lesson;
+  const newOn = btn.dataset.on !== "1";
+  friendState[name + "|" + lesson] = newOn ? "on" : "off";
+  render();
+  const params = new URLSearchParams();
+  params.set(ENTRY.name, name);
+  params.set(ENTRY.lesson, lesson);
+  params.set(ENTRY.state, newOn ? "on" : "off");
+  fetch(FORM_ACTION, { method: "POST", mode: "no-cors", body: params })
+    .catch(() => {})
+    .finally(() => setTimeout(async () => { await loadResponses(); render(); }, 2500));
+}
+
+async function loadAll(){
+  try{
+    const [resData] = await Promise.all([fetchGviz("reservations", 0), loadResponses()]);
+    const rows = rowsOf(resData);
+    let updatedAt = "";
+    const upcoming = [], recent = [];
+    for(const row of rows){
+      if(row[0] === "updated_at"){ updatedAt = row[1]; continue; }
+      if(row[0] === "type") continue;
+      if(!row[0]) continue;
+      const r = { type: row[0], date: row[1], weekday: row[2], start: row[3], end: row[4],
+                  lesson: row[5], store: row[6], instructor: row[7], intensity_status: row[8] };
+      if(r.type === "upcoming") upcoming.push(r);
+      else if(r.type === "recent") recent.push(r);
+    }
+    upcomingData = upcoming;
+    document.getElementById("updated").textContent = updatedAt ? "最終確認：" + updatedAt : "";
+    render();
+    document.getElementById("recent").innerHTML = recent.length
+      ? recent.map(r => cardHtml(r, false)).join("")
+      : '<div class="empty">まだ受講記録はありません</div>';
+  }catch(e){
+    document.getElementById("upcoming").innerHTML =
+      '<div class="error">予約情報を読み込めませんでした。少し時間をおいて開き直してください</div>';
+    document.getElementById("recent").innerHTML = "";
+    document.getElementById("updated").textContent = "";
+  }
+}
+loadAll();
+document.addEventListener("visibilitychange", () => { if(!document.hidden) loadAll(); });
+</script>
+</body>
+</html>
