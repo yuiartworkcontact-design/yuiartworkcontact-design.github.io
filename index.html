@@ -29,36 +29,36 @@
     width:34px;height:34px;border-radius:50%;background:var(--peach-bg);
     display:flex;align-items:center;justify-content:center;flex:0 0 auto;
   }
-  h1{font-size:19px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
-  .updated{color:var(--muted);font-size:12.5px;margin:14px 0 8px 4px;display:flex;align-items:center;gap:8px}
+  h1{font-size:17px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+  .updated{color:var(--muted);font-size:12px;margin:12px 0 6px 4px;display:flex;align-items:center;gap:8px}
   .updated .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:0 0 auto}
   .updated b{color:var(--accent-deep);font-weight:700}
-  .sec-head{display:flex;align-items:center;gap:10px;margin:30px 0 14px}
-  .sec-head h2{font-size:14.5px;color:var(--accent-deep);letter-spacing:.08em;font-weight:700;white-space:nowrap}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+  .sec-head h2{font-size:13.5px;color:var(--accent-deep);letter-spacing:.08em;font-weight:700;white-space:nowrap}
   .sec-head .count{
-    font-size:11.5px;font-weight:700;color:var(--accent-deep);
-    background:var(--peach-bg);border-radius:999px;padding:2px 11px;white-space:nowrap;
+    font-size:11px;font-weight:700;color:var(--accent-deep);
+    background:var(--peach-bg);border-radius:999px;padding:2px 10px;white-space:nowrap;
   }
   .sec-head .rule{flex:1;height:1px;background:var(--line)}
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:18px;
-    padding:20px 20px 18px;margin-bottom:14px;display:flex;gap:18px;
+    padding:18px 18px 16px;margin-bottom:12px;display:flex;gap:16px;
   }
-  .date-col{flex:0 0 64px;text-align:center;padding-top:2px}
-  .date-col .md{font-size:21px;font-weight:700;color:var(--accent);letter-spacing:.02em}
-  .date-col .wd{font-size:12px;color:var(--muted);margin-top:1px}
+  .date-col{flex:0 0 58px;text-align:center;padding-top:2px}
+  .date-col .md{font-size:19px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+  .date-col .wd{font-size:11.5px;color:var(--muted);margin-top:1px}
   .date-col .wd.sat{color:#7aa7c7}
   .date-col .wd.sun{color:#d97762}
   .vline{width:1px;background:var(--line);flex:0 0 auto}
   .body-col{flex:1;min-width:0}
-  .time{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.03em}
-  .lesson{font-size:17px;font-weight:700;color:var(--ink);margin-top:3px;line-height:1.4}
-  .meta{font-size:13px;color:var(--muted);margin-top:4px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .time{font-size:13.5px;font-weight:700;color:var(--accent);letter-spacing:.03em}
+  .lesson{font-size:15.5px;font-weight:700;color:var(--ink);margin-top:3px;line-height:1.4}
+  .meta{font-size:12px;color:var(--muted);margin-top:3px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
   .chip{
-    display:inline-flex;align-items:center;gap:6px;
-    font-size:12px;font-weight:700;color:var(--accent-deep);
-    background:var(--peach-bg);border-radius:999px;padding:4px 13px;
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+    font-size:11.5px;font-weight:700;color:var(--accent-deep);
+    background:var(--peach-bg);border-radius:999px;padding:3px 11px;
   }
   .chip .dots{display:inline-flex;gap:3px}
   .chip .dots i{width:7px;height:7px;border-radius:50%;background:#f3d9c2;display:block}
@@ -66,24 +66,25 @@
   .chip.wait{background:#fff;border:1.5px dashed var(--peach);color:var(--accent-deep)}
   .chip.done{background:#fff;border:1px solid var(--line);color:var(--muted)}
   .empty{color:var(--muted);font-size:13.5px;padding:8px 2px}
-  .toggles{display:flex;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .toggles{display:flex;gap:9px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
   .toggle{
-    flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
+    flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;
     border:1px solid var(--line);background:#fff;border-radius:999px;
-    padding:9px 6px;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--muted);
+    padding:8px 4px;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted);
+    white-space:nowrap;
     transition:all .15s ease;-webkit-tap-highlight-color:transparent;
   }
-  .toggle svg{width:19px;height:19px;flex:0 0 auto;color:var(--peach)}
+  .toggle svg{width:17px;height:17px;flex:0 0 auto;color:var(--peach)}
   .toggle.off{opacity:.75}
   .toggle.on{border-color:var(--accent);background:var(--peach-bg);color:var(--accent-deep)}
   .toggle.on svg{color:var(--accent)}
   .toggle:active{transform:scale(.97)}
-  .note{color:var(--muted);font-size:12px;margin-top:4px;text-align:center}
-  .recent .card{padding:16px 20px 14px}
-  .recent .lesson{font-size:15.5px}
+  .note{color:var(--muted);font-size:11.5px;margin-top:4px;text-align:center}
+  .recent .card{padding:15px 18px 13px}
+  .recent .lesson{font-size:14.5px}
   .recent .time{color:var(--muted)}
   .recent .date-col .md{color:var(--muted)}
-  footer{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-align:center}
+  footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;text-align:center}
   .loading{color:var(--muted);font-size:13px;padding:20px 2px}
   .error{color:#d97762;font-size:13px;padding:20px 2px}
 </style>
@@ -123,7 +124,13 @@ const FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSd5kwDVT9CngPtDqiB
 const ENTRY = { name: "entry.2069525719", lesson: "entry.1794586042", state: "entry.1951196711" };
 const PEOPLE = ["かわち", "そばじまさん"];
 
-const HAND_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 5.5V20c0 2.2-1.8 4-4 4h-7.3c-1.08 0-2.1-.43-2.85-1.19L1 14.83s-.26-.31-.38-.48C.23 13.81.2 13.13.6 12.6c.46-.63 1.4-.71 2-.2l.85.66V5.5C3.45 4.67 4.12 4 4.95 4s1.5.67 1.5 1.5V11h1V3.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5V11h1V2.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5V11h1V3.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5V11h1V5.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5z"/></svg>';
+const HAND_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+  '<rect x="7.2" y="4.6" width="2.3" height="8.6" rx="1.15"/>' +
+  '<rect x="10.1" y="3" width="2.3" height="10.2" rx="1.15"/>' +
+  '<rect x="13" y="3.8" width="2.3" height="9.4" rx="1.15"/>' +
+  '<rect x="15.9" y="5.8" width="2.3" height="7.4" rx="1.15"/>' +
+  '<rect x="3.1" y="11.2" width="2.4" height="6.4" rx="1.2" transform="rotate(-38 4.3 14.4)"/>' +
+  '<path d="M6.8 12.2h12v4.3c0 2.5-2 4.5-4.5 4.5h-3c-2.5 0-4.5-2-4.5-4.5z"/></svg>';
 
 function gvizUrl(sheet, headers){
   return "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
