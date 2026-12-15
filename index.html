@@ -63,6 +63,7 @@
   .chip .dots{display:inline-flex;gap:3px}
   .chip .dots i{width:7px;height:7px;border-radius:50%;background:#f3d9c2;display:block}
   .chip .dots i.on{background:var(--accent)}
+  .chip.cat{background:#fff;border:1px solid var(--peach);color:var(--accent-deep)}
   .chip.wait{background:#fff;border:1.5px dashed var(--peach);color:var(--accent-deep)}
   .chip.done{background:#fff;border:1px solid var(--line);color:var(--muted)}
   .empty{color:var(--muted);font-size:13.5px;padding:8px 2px}
@@ -194,6 +195,20 @@ function toggleBtn(name, r){
     '" data-lesson="' + esc(lessonKey(r)) + '" data-on="' + (on ? "1" : "0") + '">' +
     HAND_SVG + '<span>' + esc(name) + '</span></button>';
 }
+function deriveCategory(r){
+  if(r.category) return r.category;
+  const name = r.lesson || "";
+  const store = r.store || "";
+  if(/ヨガ/.test(name)) return "ヨガ";
+  if(/ピラティス|マシピラ|Make-up|Reformer|Sculpt|Balance|Beauty Back|Hip|Legs|Upper Body|Lower Body|Core|Flow|Cardio|Center/.test(name)) return "ピラティス";
+  if(/Rintosull/.test(store)) return "ピラティス";
+  return "";
+}
+function categoryChip(r){
+  const c = deriveCategory(r);
+  if(!c) return "";
+  return '<span class="chip cat">' + esc(c) + '</span>';
+}
 function intensityChip(st){
   const m = st.match(/強度\s*([\d.]+)/);
   if(!m) return "";
@@ -206,7 +221,7 @@ function intensityChip(st){
 function cardHtml(r, withToggles){
   const wdClass = r.weekday === "土" ? " sat" : (r.weekday === "日" ? " sun" : "");
   const st = r.intensity_status || "";
-  let chips = intensityChip(st);
+  let chips = categoryChip(r) + intensityChip(st);
   const waitM = st.match(/キャンセル待ち\s*(\d+)\s*番目/);
   if(waitM) chips += '<span class="chip wait">キャンセル待ち' + waitM[1] + '番目</span>';
   else if(/受講済み/.test(st)) chips += '<span class="chip done">受講済み</span>';
@@ -266,7 +281,8 @@ async function loadAll(){
       if(row[0] === "type") continue;
       if(!row[0]) continue;
       const r = { type: row[0], date: row[1], weekday: row[2], start: row[3], end: row[4],
-                  lesson: row[5], store: row[6], instructor: row[7], intensity_status: row[8] };
+                  lesson: row[5], store: row[6], instructor: row[7], intensity_status: row[8],
+                  category: row[9] || "" };
       if(r.type === "upcoming") upcoming.push(r);
       else if(r.type === "recent") recent.push(r);
     }
