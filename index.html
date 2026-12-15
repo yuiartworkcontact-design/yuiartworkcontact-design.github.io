@@ -6,93 +6,118 @@
 <title>LAVA予約状況</title>
 <style>
   :root{
-    --accent:#e8590c;
-    --accent-soft:#f76707;
-    --coral:#fa5252;
-    --ink:#3d2c29;
-    --muted:#9a7b72;
-    --line:#f3ddd3;
-    --card:#fffaf7;
-    --bg:#fff6f0;
+    --accent:#d96c2c;
+    --accent-deep:#c75b21;
+    --peach:#f6c9a8;
+    --peach-bg:#fdf0e4;
+    --ink:#4a3428;
+    --muted:#b39a8c;
+    --line:#f0e2d6;
+    --card:#fffdfb;
+    --bg:#fdf8f3;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
     font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
     background:var(--bg);color:var(--ink);
     font-size:14px;line-height:1.6;
-    padding:28px 18px 40px;
+    padding:34px 20px 44px;
   }
   .wrap{max-width:480px;margin:0 auto}
-  header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-  .sun{flex:0 0 auto}
-  h1{font-size:19px;font-weight:700;letter-spacing:.04em}
-  .updated{color:var(--muted);font-size:12px;margin-bottom:22px}
-  h2{font-size:13px;color:var(--accent);letter-spacing:.12em;margin:26px 0 12px;font-weight:700}
+  header{display:flex;align-items:center;gap:12px}
+  .sun-badge{
+    width:34px;height:34px;border-radius:50%;background:var(--peach-bg);
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  h1{font-size:19px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+  .updated{color:var(--muted);font-size:12.5px;margin:14px 0 8px 4px;display:flex;align-items:center;gap:8px}
+  .updated .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+  .updated b{color:var(--accent-deep);font-weight:700}
+  .sec-head{display:flex;align-items:center;gap:10px;margin:30px 0 14px}
+  .sec-head h2{font-size:14.5px;color:var(--accent-deep);letter-spacing:.08em;font-weight:700;white-space:nowrap}
+  .sec-head .count{
+    font-size:11.5px;font-weight:700;color:var(--accent-deep);
+    background:var(--peach-bg);border-radius:999px;padding:2px 11px;white-space:nowrap;
+  }
+  .sec-head .rule{flex:1;height:1px;background:var(--line)}
   .card{
-    background:var(--card);border:1px solid var(--line);border-radius:14px;
-    padding:16px 18px;margin-bottom:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:20px 20px 18px;margin-bottom:14px;display:flex;gap:18px;
   }
-  .date{font-size:15px;font-weight:700}
-  .date .wd{color:var(--accent-soft);margin-left:4px}
-  .date .wd.sat{color:#4dabf7}
-  .date .wd.sun{color:var(--coral)}
-  .time{font-size:13px;color:var(--ink);margin-top:2px}
-  .lesson{font-size:15px;font-weight:700;margin-top:8px}
-  .meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .date-col{flex:0 0 64px;text-align:center;padding-top:2px}
+  .date-col .md{font-size:21px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+  .date-col .wd{font-size:12px;color:var(--muted);margin-top:1px}
+  .date-col .wd.sat{color:#7aa7c7}
+  .date-col .wd.sun{color:#d97762}
+  .vline{width:1px;background:var(--line);flex:0 0 auto}
+  .body-col{flex:1;min-width:0}
+  .time{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.03em}
+  .lesson{font-size:17px;font-weight:700;color:var(--ink);margin-top:3px;line-height:1.4}
+  .meta{font-size:13px;color:var(--muted);margin-top:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .chip{
-    display:inline-block;font-size:11px;font-weight:700;color:#fff;
-    background:var(--accent-soft);border-radius:999px;padding:2px 10px;margin-top:8px;
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:700;color:var(--accent-deep);
+    background:var(--peach-bg);border-radius:999px;padding:4px 13px;
   }
-  .chip.wait{background:#fab005;color:#5c3d00}
-  .chip.done{background:#ced4da;color:#495057}
+  .chip .dots{display:inline-flex;gap:3px}
+  .chip .dots i{width:7px;height:7px;border-radius:50%;background:#f3d9c2;display:block}
+  .chip .dots i.on{background:var(--accent)}
+  .chip.wait{background:#fff;border:1.5px dashed var(--peach);color:var(--accent-deep)}
+  .chip.done{background:#fff;border:1px solid var(--line);color:var(--muted)}
   .empty{color:var(--muted);font-size:13.5px;padding:8px 2px}
-  .toggles{display:flex;gap:10px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+  .toggles{display:flex;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
   .toggle{
     flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
     border:1px solid var(--line);background:#fff;border-radius:999px;
-    padding:8px 6px;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);
+    padding:9px 6px;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--muted);
     transition:all .15s ease;-webkit-tap-highlight-color:transparent;
   }
-  .toggle svg{width:19px;height:19px;flex:0 0 auto}
-  .toggle.off{opacity:.38}
-  .toggle.on{border-color:var(--accent-soft);background:#fff1e6;color:var(--accent)}
+  .toggle svg{width:19px;height:19px;flex:0 0 auto;color:var(--peach)}
+  .toggle.off{opacity:.75}
+  .toggle.on{border-color:var(--accent);background:var(--peach-bg);color:var(--accent-deep)}
+  .toggle.on svg{color:var(--accent)}
   .toggle:active{transform:scale(.97)}
-  .toggle .st{font-size:11px;font-weight:700}
-  .note{color:var(--muted);font-size:11.5px;margin-top:10px;text-align:center}
-  .recent .card{padding:12px 16px}
-  footer{margin-top:34px;color:var(--muted);font-size:11.5px;text-align:center;line-height:1.8}
+  .note{color:var(--muted);font-size:12px;margin-top:4px;text-align:center}
+  .recent .card{padding:16px 20px 14px}
+  .recent .lesson{font-size:15.5px}
+  .recent .time{color:var(--muted)}
+  .recent .date-col .md{color:var(--muted)}
+  footer{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-align:center}
   .loading{color:var(--muted);font-size:13px;padding:20px 2px}
-  .error{color:var(--coral);font-size:13px;padding:20px 2px}
+  .error{color:#d97762;font-size:13px;padding:20px 2px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <svg class="sun" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-      <defs>
-        <radialGradient id="sg" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffd43b"/>
-          <stop offset="55%" stop-color="#f76707"/>
-          <stop offset="100%" stop-color="#e03131"/>
-        </radialGradient>
-      </defs>
-      <circle cx="16" cy="16" r="8" fill="url(#sg)"/>
-      <g stroke="#f76707" stroke-width="2" stroke-linecap="round">
-        <line x1="16" y1="2" x2="16" y2="5"/><line x1="16" y1="27" x2="16" y2="30"/>
-        <line x1="2" y1="16" x2="5" y2="16"/><line x1="27" y1="16" x2="30" y2="16"/>
-        <line x1="6" y1="6" x2="8" y2="8"/><line x1="24" y1="24" x2="26" y2="26"/>
-        <line x1="26" y1="6" x2="24" y2="8"/><line x1="8" y1="24" x2="6" y2="26"/>
-      </g>
-    </svg>
-    <h1>LAVA予約状況</h1>
+    <span class="sun-badge">
+      <svg width="19" height="19" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <radialGradient id="sg" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffd43b"/>
+            <stop offset="55%" stop-color="#f76707"/>
+            <stop offset="100%" stop-color="#e03131"/>
+          </radialGradient>
+        </defs>
+        <circle cx="16" cy="16" r="8" fill="url(#sg)"/>
+        <g stroke="#f76707" stroke-width="2" stroke-linecap="round">
+          <line x1="16" y1="2" x2="16" y2="5"/><line x1="16" y1="27" x2="16" y2="30"/>
+          <line x1="2" y1="16" x2="5" y2="16"/><line x1="27" y1="16" x2="30" y2="16"/>
+          <line x1="6" y1="6" x2="8" y2="8"/><line x1="24" y1="24" x2="26" y2="26"/>
+          <line x1="26" y1="6" x2="24" y2="8"/><line x1="8" y1="24" x2="6" y2="26"/>
+        </g>
+      </svg>
+    </span>
+    <h1>LAVA 予約状況</h1>
   </header>
-  <div class="updated" id="updated">読み込み中…</div>
+  <div class="updated" id="updated"><span class="dot"></span><span>読み込み中…</span></div>
 
-  <h2>今後の予約</h2>
+  <div class="sec-head"><h2>今後の予約</h2><span class="count" id="up-count" hidden></span><span class="rule"></span></div>
   <div id="upcoming"><div class="loading">読み込み中…</div></div>
   <div class="note">挙手ボタンをタップすると、予約したかどうかを共有できます</div>
 
-  <h2>直近の受講</h2>
+  <div class="sec-head"><h2>直近の受講</h2><span class="rule"></span></div>
   <div id="recent" class="recent"><div class="loading">読み込み中…</div></div>
 
   <footer>朝・10時・13時・夜に更新しています</footer>
@@ -138,14 +163,14 @@ function rowsOf(data){
 function esc(s){
   return String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
-function fmtDate(ds){
+function fmtMD(ds){
   const m = String(ds).match(/(\d{4})-(\d{2})-(\d{2})/);
   if(!m) return ds;
-  return Number(m[2]) + "月" + Number(m[3]) + "日";
+  return Number(m[2]) + "/" + Number(m[3]);
 }
 function lessonKey(r){ return r.date + " " + r.start + " " + r.lesson; }
 
-let friendState = {}; // key: name + "|" + lessonKey -> "on"/"off"
+let friendState = {};
 
 async function loadResponses(){
   try{
@@ -166,34 +191,48 @@ function toggleBtn(name, r){
   const on = friendState[name + "|" + lessonKey(r)] === "on";
   return '<button type="button" class="toggle ' + (on ? "on" : "off") + '" data-name="' + esc(name) +
     '" data-lesson="' + esc(lessonKey(r)) + '" data-on="' + (on ? "1" : "0") + '">' +
-    HAND_SVG + '<span>' + esc(name) + '</span><span class="st">' + (on ? "予約済み" : "未予約") + '</span></button>';
+    HAND_SVG + '<span>' + esc(name) + '</span></button>';
+}
+function intensityChip(st){
+  const m = st.match(/強度\s*([\d.]+)/);
+  if(!m) return "";
+  const val = parseFloat(m[1]);
+  const filled = Math.max(0, Math.min(5, Math.round(val)));
+  let dots = "";
+  for(let i = 0; i < 5; i++) dots += '<i class="' + (i < filled ? "on" : "") + '"></i>';
+  return '<span class="chip">強度 ' + esc(m[1]) + '<span class="dots">' + dots + '</span></span>';
 }
 function cardHtml(r, withToggles){
   const wdClass = r.weekday === "土" ? " sat" : (r.weekday === "日" ? " sun" : "");
-  let chip = "";
   const st = r.intensity_status || "";
+  let chips = intensityChip(st);
   const waitM = st.match(/キャンセル待ち\s*(\d+)\s*番目/);
-  if(waitM) chip = '<span class="chip wait">キャンセル待ち ' + waitM[1] + '番目</span>';
-  else if(/受講済み/.test(st)) chip = '<span class="chip done">受講済み</span>';
-  const intensity = st.replace(/・?キャンセル待ち\s*\d+\s*番目/, "").replace(/・?受講済み/, "");
+  if(waitM) chips += '<span class="chip wait">キャンセル待ち' + waitM[1] + '番目</span>';
+  else if(/受講済み/.test(st)) chips += '<span class="chip done">受講済み</span>';
   let html = '<div class="card">' +
-    '<div class="date">' + esc(fmtDate(r.date)) + '<span class="wd' + wdClass + '">' + esc(r.weekday) + '曜</span></div>' +
-    '<div class="time">' + esc(r.start) + '〜' + esc(r.end) + '</div>' +
+    '<div class="date-col"><div class="md">' + esc(fmtMD(r.date)) + '</div><div class="wd' + wdClass + '">' + esc(r.weekday) + '曜</div></div>' +
+    '<div class="vline"></div>' +
+    '<div class="body-col">' +
+    '<div class="time">' + esc(r.start) + ' 〜 ' + esc(r.end) + '</div>' +
     '<div class="lesson">' + esc(r.lesson) + '</div>' +
-    '<div class="meta">' + esc(r.store) + (r.instructor ? '・' + esc(r.instructor) : '') + (intensity ? '・' + esc(intensity) : '') + '</div>' +
-    chip;
+    '<div class="meta">' + esc(r.store) + (r.instructor ? ' ・ ' + esc(r.instructor) : '') + '</div>' +
+    (chips ? '<div class="chips">' + chips + '</div>' : '');
   if(withToggles){
     html += '<div class="toggles">' + PEOPLE.map(n => toggleBtn(n, r)).join("") + '</div>';
   }
-  return html + '</div>';
+  return html + '</div></div>';
 }
 
 let upcomingData = [];
 function render(){
   const up = document.getElementById("upcoming");
+  const count = document.getElementById("up-count");
   if(!upcomingData.length){
+    count.hidden = true;
     up.innerHTML = '<div class="empty">今のところ予約はありません</div>';
   }else{
+    count.hidden = false;
+    count.textContent = upcomingData.length + "件";
     up.innerHTML = upcomingData.map(r => cardHtml(r, true)).join("");
     up.querySelectorAll(".toggle").forEach(btn => {
       btn.addEventListener("click", () => onToggle(btn));
@@ -231,7 +270,9 @@ async function loadAll(){
       else if(r.type === "recent") recent.push(r);
     }
     upcomingData = upcoming;
-    document.getElementById("updated").textContent = updatedAt ? "最終確認：" + updatedAt : "";
+    document.getElementById("updated").innerHTML = updatedAt
+      ? '<span class="dot"></span><span>最終確認：<b>' + esc(updatedAt) + '</b></span>'
+      : '<span class="dot"></span><span>最終確認：—</span>';
     render();
     document.getElementById("recent").innerHTML = recent.length
       ? recent.map(r => cardHtml(r, false)).join("")
@@ -240,7 +281,7 @@ async function loadAll(){
     document.getElementById("upcoming").innerHTML =
       '<div class="error">予約情報を読み込めませんでした。少し時間をおいて開き直してください</div>';
     document.getElementById("recent").innerHTML = "";
-    document.getElementById("updated").textContent = "";
+    document.getElementById("updated").innerHTML = '<span class="dot"></span><span>読み込みに失敗しました</span>';
   }
 }
 loadAll();
