@@ -35,7 +35,44 @@
     cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
   .tab-btn.active { background: #f2762e; border-color: #f2762e; color: #fff; }
-  .tab-note { font-size: 12.5px; color: #b08a68; line-height: 1.7; margin: 10px 2px 4px; }
+  .bubble {
+    position: relative; background: #fff; border: 2px solid #e8a06a; border-radius: 16px;
+    box-shadow: 4px 4px 0 #ffe3c4; padding: 12px 14px; margin: 16px 4px 10px;
+    font-size: 14.5px; font-weight: 600; color: #6b4a2f; line-height: 1.75;
+  }
+  .bubble::after {
+    content: ''; position: absolute; left: 34px; bottom: -9px; width: 14px; height: 14px;
+    background: #fff; border-right: 2px solid #e8a06a; border-bottom: 2px solid #e8a06a;
+    transform: rotate(45deg); border-bottom-right-radius: 3px;
+  }
+  .dv-row {
+    position: relative; display: flex; align-items: center; gap: 10px;
+    background: #fffdf9; border: 1px solid #f3e2cc; border-radius: 14px;
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  .dv-row.dv1 { border-color: #f6cfa4; background: #fffaf3; }
+  .dv-row.dv2 { border-color: #f2a65e; background: #fff3e2; }
+  .dv-date { width: 66px; flex: none; font-weight: 800; color: #6b4a2f; font-size: 13.5px; line-height: 1.3; }
+  .dv-date .wd { font-size: 10.5px; color: #b08a68; font-weight: 600; }
+  .dv-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .all-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 12px; align-items: center; }
+  .all-label { font-size: 11.5px; color: #b08a68; font-weight: 700; margin-right: 2px; }
+  .flagged { border: 3px solid #f2762e !important; }
+  .flag { position: absolute; top: -11px; right: 12px; width: 24px; height: 24px; z-index: 2; filter: drop-shadow(0 1px 1px rgba(180,85,31,.35)); }
+  .side-col { width: 112px; flex: none; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+  .hand-wrap { position: relative; }
+  .hand-wrap .hand-btn { width: 100%; justify-content: center; padding: 8px 6px; font-size: 11.5px; }
+  .koreru {
+    position: absolute; top: -13px; right: -2px; z-index: 3;
+    background: #fff; border: 1.5px solid #f2762e; color: #f2762e;
+    font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px;
+    transform: rotate(-5deg); box-shadow: 2px 2px 0 #ffe3c4; white-space: nowrap;
+  }
+  .koreru::after {
+    content: ''; position: absolute; left: 12px; bottom: -5px; width: 7px; height: 7px;
+    background: #fff; border-right: 1.5px solid #f2762e; border-bottom: 1.5px solid #f2762e;
+    transform: rotate(45deg);
+  }
   .sec-head { display: flex; align-items: center; gap: 10px; margin: 22px 0 14px; }
   .sec-head h2 { font-size: 14.5px; font-weight: 700; color: #6b4a2f; white-space: nowrap; }
   .sec-head .count {
@@ -57,6 +94,7 @@
   .date-chip .d2 { font-size: 10.5px; }
   .date-chip.active { background: #f2762e; border-color: #f2762e; color: #fff; }
   .card {
+    position: relative;
     display: flex; gap: 14px;
     background: #fffdf9; border: 1px solid #f3e2cc; border-radius: 16px;
     padding: 14px 16px; margin-bottom: 12px;
@@ -90,7 +128,7 @@
   .chip.conflict { color: #a98a6a; background: #f7efe4; border: 1px solid #e8d3b8; }
   .chip.all3badge { color: #fff; background: #f2762e; }
   .hands, .votes { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
-  .hand-btn, .vote-btn {
+  .hand-btn, .vote-btn, .all-btn, .date-btn {
     display: inline-flex; align-items: center; gap: 5px;
     font-size: 12px; font-weight: 700; white-space: nowrap;
     border-radius: 999px; padding: 6px 12px;
@@ -99,8 +137,8 @@
     opacity: .55; transition: opacity .15s, background .15s, color .15s;
   }
   .hand-btn svg { width: 15px; height: 15px; flex: none; }
-  .vote-btn svg { width: 13px; height: 13px; flex: none; }
-  .hand-btn.on, .vote-btn.on { opacity: 1; background: #f2762e; border-color: #f2762e; color: #fff; }
+  .vote-btn svg, .all-btn svg, .date-btn svg { width: 13px; height: 13px; flex: none; }
+  .hand-btn.on, .vote-btn.on, .all-btn.on, .date-btn.on { opacity: 1; background: #f2762e; border-color: #f2762e; color: #fff; }
   .hand-btn:disabled, .vote-btn:disabled { cursor: default; }
   .card.recent { opacity: .78; }
   .empty {
@@ -124,13 +162,17 @@
   </div>
 
   <div id="pane-cand">
-    <div class="tab-note">行きたいレッスンに投票してね。何個でもOK、あとから変更もできるよ。3人そろったら一緒に予約しよう。</div>
+    <div class="bubble">まず行ける日に投票してね。その日の中で行きたいレッスンを選んでね（何個でもOK、あとから変更もできるよ）。どれでもいいときは「全部」でまとめて選べるよ。旗が立ったら一緒に予約しよう。</div>
+    <div class="sec-head"><h2>行ける日</h2><div class="rule"></div></div>
+    <div id="date-votes"></div>
+    <div class="sec-head"><h2>レッスン</h2><div class="rule"></div></div>
     <div class="dates" id="dates"></div>
+    <div class="all-row" id="all-row"></div>
     <div id="candidates"></div>
   </div>
 
   <div id="pane-mine" class="hidden">
-    <div class="tab-note">来れそうなレッスンがあったら、名前のボタンを押して教えてね。</div>
+    <div class="bubble">来れそうなレッスンがあったら、名前のボタンを押して教えてね。</div>
     <div class="sec-head"><h2>今後の予約</h2><span class="count" id="upcoming-count"></span><div class="rule"></div></div>
     <div id="upcoming"></div>
     <div class="sec-head"><h2>最近の受講</h2><span class="count" id="recent-count"></span><div class="rule"></div></div>
@@ -148,10 +190,13 @@
   var F_NAME = 'entry.2069525719', F_LESSON = 'entry.1794586042', F_STATE = 'entry.1951196711';
   var FRIENDS = ['かわち', 'そばじまさん'];
   var PEOPLE = ['たてぃーの', 'かわち', 'そばじまさん'];
+  var LABEL = { 'たてぃーの': 'たつの', 'かわち': 'かわち', 'そばじまさん': 'そばじまさん' };
   var HAND_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.2" y="3.4" width="2.3" height="7.6" rx="1.15"/><rect x="9.2" y="2.4" width="2.3" height="8.6" rx="1.15"/><rect x="12.2" y="3" width="2.3" height="8" rx="1.15"/><rect x="15.2" y="4.4" width="2.3" height="6.6" rx="1.15"/><rect x="2.6" y="10.2" width="2.3" height="6.4" rx="1.15" transform="rotate(38 3.75 13.4)"/><path d="M5.6 10.6c.6 4.6 1.9 9.9 5.8 10.4 3.4.4 5.6-2.2 5.8-6.2l.3-4.2H5.6z"/></svg>';
   var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 6.5"/></svg>';
+  var FLAG_SVG = '<span class="flag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 21.5V4" stroke="#b4551f" stroke-width="2.2" stroke-linecap="round"/><path d="M5.5 4.5c3.4-1.7 6.4 1.5 10.8.2v6.8c-4.4 1.3-7.4-1.9-10.8-.2z" fill="#f2762e"/></svg></span>';
   var handStates = {};
   var voteStates = {};
+  var dateStates = {};
   var lastRows = null, lastCands = null;
   var selectedDate = null;
 
@@ -201,15 +246,16 @@
     chips += intensityChip(r.status) + waitChip(r.status);
     if (isRecent) chips += '<span class="chip done">受講済み</span>';
     var html = '<div class="card' + (isRecent ? ' recent' : '') + '">' + cardHead(r) +
-      '<div class="chips">' + chips + '</div>';
+      '<div class="chips">' + chips + '</div></div>';
     if (!isRecent) {
       var key = lessonKey(r);
-      html += '<div class="hands">' + FRIENDS.map(function (name) {
+      html += '<div class="side-col">' + FRIENDS.map(function (name) {
         var on = handStates[name + '|' + key] === 'on';
-        return '<button class="hand-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-on="' + (on ? '1' : '0') + '">' + HAND_SVG + esc(name) + '</button>';
+        return '<div class="hand-wrap">' + (on ? '<span class="koreru">これる！</span>' : '') +
+          '<button class="hand-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-on="' + (on ? '1' : '0') + '">' + HAND_SVG + esc(name) + '</button></div>';
       }).join('') + '</div>';
     }
-    return html + '</div></div>';
+    return html + '</div>';
   }
   function voteCount(c) {
     var key = candKey(c);
@@ -221,19 +267,18 @@
   function candCard(c) {
     var key = candKey(c);
     var n = voteCount(c);
+    var flagged = (n === 3 || c.booked === '1');
     var chips = '';
     if (c.booked === '1') chips += '<span class="chip booked">予約済み</span>';
     if (c.category) chips += '<span class="chip cat">' + esc(c.category) + '</span>';
     chips += intensityChip('強度' + c.intensity);
     if (c.status) chips += '<span class="chip wait">' + esc(c.status) + '</span>';
-    if (c.conflict === '1') chips += '<span class="chip conflict">たてぃーの予定と重なる</span>';
-    if (n === 3) chips += '<span class="chip all3badge">3人そろった！</span>';
-    var html = '<div class="card v' + n + '">' + cardHead(c) +
+    var html = '<div class="card v' + n + (flagged ? ' flagged' : '') + '">' + (flagged ? FLAG_SVG : '') + cardHead(c) +
       '<div class="chips">' + chips + '</div>' +
       '<div class="votes">' + PEOPLE.map(function (name) {
         var auto = (name === 'たてぃーの' && c.booked === '1');
         var on = auto || voteStates[name + '|' + key] === 'on';
-        return '<button class="vote-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-on="' + (on ? '1' : '0') + '"' + (auto ? ' disabled' : '') + '>' + CHECK_SVG + esc(name) + '</button>';
+        return '<button class="vote-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-on="' + (on ? '1' : '0') + '"' + (auto ? ' disabled' : '') + '>' + CHECK_SVG + esc(LABEL[name]) + '</button>';
       }).join('') + '</div>';
     return html + '</div></div>';
   }
@@ -243,12 +288,26 @@
       return new Date(c.date + 'T' + c.start + ':00') >= now;
     }).sort(function (a, b) { return (a.date + a.start) < (b.date + b.start) ? -1 : 1; });
   }
+  function renderDateVotes(dates, wd) {
+    document.getElementById('date-votes').innerHTML = dates.map(function (d) {
+      var key = '日付|' + d;
+      var n = PEOPLE.filter(function (name) { return dateStates[name + '|' + key] === 'on'; }).length;
+      var flagged = n === 3;
+      return '<div class="dv-row' + (n > 0 ? ' dv' + n : '') + (flagged ? ' flagged' : '') + '">' + (flagged ? FLAG_SVG : '') +
+        '<div class="dv-date">' + d.slice(5).replace('-', '/') + '<div class="wd">' + esc(wd[d]) + '曜日</div></div>' +
+        '<div class="dv-btns">' + PEOPLE.map(function (name) {
+          var on = dateStates[name + '|' + key] === 'on';
+          return '<button class="date-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-on="' + (on ? '1' : '0') + '">' + CHECK_SVG + esc(LABEL[name]) + '</button>';
+        }).join('') + '</div></div>';
+    }).join('');
+  }
   function renderCandidates() {
     var list = futureCands();
     var dates = [];
     var wd = {};
     list.forEach(function (c) { if (!wd[c.date]) { wd[c.date] = c.weekday; dates.push(c.date); } });
     if (!selectedDate || dates.indexOf(selectedDate) < 0) selectedDate = dates[0] || null;
+    renderDateVotes(dates, wd);
     document.getElementById('dates').innerHTML = dates.map(function (d) {
       return '<button class="date-chip' + (d === selectedDate ? ' active' : '') + '" data-date="' + d + '"><div class="d1">' + d.slice(5).replace('-', '/') + '</div><div class="d2">' + esc(wd[d]) + '曜日</div></button>';
     }).join('');
@@ -256,6 +315,13 @@
       chip.onclick = function () { selectedDate = chip.getAttribute('data-date'); renderCandidates(); };
     });
     var dayList = list.filter(function (c) { return c.date === selectedDate; });
+    document.getElementById('all-row').innerHTML = dayList.length
+      ? '<span class="all-label">この日全部：</span>' + PEOPLE.map(function (name) {
+          var votable = dayList.filter(function (c) { return !(name === 'たてぃーの' && c.booked === '1'); });
+          var allOn = votable.length > 0 && votable.every(function (c) { return voteStates[name + '|' + candKey(c)] === 'on'; });
+          return '<button class="all-btn' + (allOn ? ' on' : '') + '" data-all="' + esc(name) + '">' + CHECK_SVG + esc(LABEL[name]) + ' 全部</button>';
+        }).join('')
+      : '';
     document.getElementById('candidates').innerHTML = dayList.length
       ? dayList.map(candCard).join('')
       : '<div class="empty">この日の候補はないよ</div>';
@@ -276,7 +342,8 @@
   }
   function postState(name, key, on) {
     var body = new URLSearchParams();
-    body.set(F_NAME, name); body.set(F_LESSON, key); body.set(F_STATE, on ? 'on' : 'off');
+    body.set(F_NAME, name === 'たてぃーの' ? 'たつの' : name);
+    body.set(F_LESSON, key); body.set(F_STATE, on ? 'on' : 'off');
     return fetch(FORM_POST, { method: 'POST', mode: 'no-cors', body: body });
   }
   function bindButtons() {
@@ -284,14 +351,11 @@
       btn.onclick = function () {
         var name = btn.getAttribute('data-name'), key = btn.getAttribute('data-key');
         var next = btn.getAttribute('data-on') !== '1';
-        btn.disabled = true;
         handStates[name + '|' + key] = next ? 'on' : 'off';
-        btn.classList.toggle('on', next);
-        btn.setAttribute('data-on', next ? '1' : '0');
+        if (lastRows) render(lastRows);
         postState(name, key, next).then(function () {
           setTimeout(loadStatus, 1500);
-          btn.disabled = false;
-        }).catch(function () { btn.disabled = false; });
+        }).catch(function () {});
       };
     });
     document.querySelectorAll('.vote-btn').forEach(function (btn) {
@@ -308,14 +372,41 @@
         renderCandidates();
       };
     });
+    document.querySelectorAll('.date-btn').forEach(function (btn) {
+      btn.onclick = function () {
+        var name = btn.getAttribute('data-name'), key = btn.getAttribute('data-key');
+        var next = btn.getAttribute('data-on') !== '1';
+        dateStates[name + '|' + key] = next ? 'on' : 'off';
+        postState(name, key, next).then(function () {
+          setTimeout(loadStatus, 1500);
+        }).catch(function () {});
+        renderCandidates();
+      };
+    });
+    document.querySelectorAll('.all-btn').forEach(function (btn) {
+      btn.onclick = function () {
+        var name = btn.getAttribute('data-all');
+        var dayList = futureCands().filter(function (c) { return c.date === selectedDate; });
+        var votable = dayList.filter(function (c) { return !(name === 'たてぃーの' && c.booked === '1'); });
+        var allOn = votable.length > 0 && votable.every(function (c) { return voteStates[name + '|' + candKey(c)] === 'on'; });
+        var target = !allOn;
+        votable.forEach(function (c, i) {
+          voteStates[name + '|' + candKey(c)] = target ? 'on' : 'off';
+          setTimeout(function () { postState(name, candKey(c), target); }, i * 150);
+        });
+        setTimeout(loadStatus, votable.length * 150 + 1500);
+        renderCandidates();
+      };
+    });
   }
   function loadStatus() {
     return fetch(STATUS_URL).then(function (r) { return r.text(); }).then(function (t) {
-      handStates = {}; voteStates = {};
+      handStates = {}; voteStates = {}; dateStates = {};
       parseGviz(t).forEach(function (row) {
-        var name = row[1], key = row[2], state = row[3];
+        var name = row[1] === 'たつの' ? 'たてぃーの' : row[1], key = row[2], state = row[3];
         if (!name || name === 'テスト' || !key) return;
         if (key.indexOf('候補|') === 0) voteStates[name + '|' + key] = state;
+        else if (key.indexOf('日付|') === 0) dateStates[name + '|' + key] = state;
         else handStates[name + '|' + key] = state;
       });
       if (lastRows) render(lastRows);
