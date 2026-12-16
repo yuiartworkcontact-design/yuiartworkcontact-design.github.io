@@ -267,7 +267,7 @@
       html += '<div class="side-col">' + FRIENDS.map(function (name) {
         var on = handStates[name + '|' + key] === 'on';
         return '<div class="hand-wrap"><div class="koreru-slot">' + (on ? '＼ これる！ ／' : '') + '</div>' +
-          '<button class="hand-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-on="' + (on ? '1' : '0') + '">' + HAND_SVG + esc(name) + '</button></div>';
+          '<button class="hand-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-on="' + (on ? '1' : '0') + '">' + FACES[name] + esc(name) + '</button></div>';
       }).join('') + '</div>';
     }
     return html + '</div>';
