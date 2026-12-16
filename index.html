@@ -76,6 +76,8 @@
   }
   .side-col { width: 112px; flex: none; display: flex; flex-direction: column; gap: 2px; justify-content: center; }
   .hand-wrap .hand-btn { width: 100%; justify-content: center; padding: 8px 6px; font-size: 11.5px; }
+  .side-col .vote-btn { width: 100%; justify-content: center; padding: 7px 6px; font-size: 11.5px; }
+  .card.booked-card .side-col { padding-top: 24px; }
   .koreru-slot {
     height: 20px; line-height: 20px; text-align: center;
     color: #f2762e; font-size: 12.5px; font-weight: 800; white-space: nowrap;
@@ -199,7 +201,7 @@
   var LABEL = { 'たてぃーの': 'たつの', 'かわち': 'かわち', 'そばじまさん': 'そばじまさん' };
   var HAND_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.2" y="3.4" width="2.3" height="7.6" rx="1.15"/><rect x="9.2" y="2.4" width="2.3" height="8.6" rx="1.15"/><rect x="12.2" y="3" width="2.3" height="8" rx="1.15"/><rect x="15.2" y="4.4" width="2.3" height="6.6" rx="1.15"/><rect x="2.6" y="10.2" width="2.3" height="6.4" rx="1.15" transform="rotate(38 3.75 13.4)"/><path d="M5.6 10.6c.6 4.6 1.9 9.9 5.8 10.4 3.4.4 5.6-2.2 5.8-6.2l.3-4.2H5.6z"/></svg>';
   var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 6.5"/></svg>';
-  var FLAG_INNER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="3" r="1.7" fill="#6b4a2f"/><path d="M6 3v19" stroke="#6b4a2f" stroke-width="1.8" stroke-linecap="round"/><path d="M6.8 4.6 L19.5 9.2 L6.8 13.8 Z" fill="#f6c453" stroke="#6b4a2f" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  var FLAG_INNER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="3" r="1.7" fill="#6b4a2f"/><path d="M6 3v19" stroke="#6b4a2f" stroke-width="1.8" stroke-linecap="round"/><path d="M6.8 4.6 L19.5 9.2 L6.8 13.8 Z" fill="#e5484d" stroke="#6b4a2f" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   var FLAG_SVG = '<span class="flag">' + FLAG_INNER + '</span>';
   var FLAG_SM_SVG = '<span class="flag-sm">' + FLAG_INNER + '</span>';
   var FACES = {
@@ -285,15 +287,16 @@
     if (c.category) chips += '<span class="chip cat">' + esc(c.category) + '</span>';
     chips += intensityChip('強度' + c.intensity);
     if (c.status) chips += '<span class="chip wait">' + esc(c.status) + '</span>';
-    var html = '<div class="card v' + n + (flagged ? ' flagged' : '') + '">' + (flagged ? FLAG_SVG : '') +
+    var html = '<div class="card v' + n + (flagged ? ' flagged' : '') + (c.booked === '1' ? ' booked-card' : '') + '">' + (flagged ? FLAG_SVG : '') +
       (c.booked === '1' ? '<span class="booked-tag">たつの予約済</span>' : '') + cardHead(c) +
-      '<div class="chips">' + chips + '</div>' +
-      '<div class="votes">' + PEOPLE.map(function (name) {
+      '<div class="chips">' + chips + '</div></div>' +
+      '<div class="side-col">' + PEOPLE.map(function (name) {
         var auto = (name === 'たてぃーの' && c.booked === '1');
         var on = auto || voteStates[name + '|' + key] === 'on';
-        return '<button class="vote-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-on="' + (on ? '1' : '0') + '"' + (auto ? ' disabled' : '') + '>' + FACES[name] + esc(LABEL[name]) + '</button>';
+        return '<div class="hand-wrap"><div class="koreru-slot">' + (on ? '＼ いける！ ／' : '') + '</div>' +
+          '<button class="vote-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-on="' + (on ? '1' : '0') + '"' + (auto ? ' disabled' : '') + '>' + FACES[name] + esc(LABEL[name]) + '</button></div>';
       }).join('') + '</div>';
-    return html + '</div></div>';
+    return html + '</div>';
   }
   function futureCands() {
     var now = new Date();
