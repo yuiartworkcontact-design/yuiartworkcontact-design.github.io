@@ -36,14 +36,15 @@
   }
   .tab-btn.active { background: #f2762e; border-color: #f2762e; color: #fff; }
   .bubble {
-    position: relative; background: #fff; border: 2px solid #e8a06a; border-radius: 16px;
-    box-shadow: 4px 4px 0 #ffe3c4; padding: 12px 14px; margin: 16px 4px 10px;
-    font-size: 14.5px; font-weight: 600; color: #6b4a2f; line-height: 1.75;
+    position: relative; background: #fff; border: 2px solid #f0b98a;
+    border-radius: 26px 30px 24px 32px / 28px 24px 30px 26px;
+    box-shadow: 3px 4px 0 #ffe9d2; padding: 14px 16px; margin: 16px 4px 12px;
+    font-size: 15px; font-weight: 600; color: #6b4a2f; line-height: 1.8; text-align: center;
   }
   .bubble::after {
-    content: ''; position: absolute; left: 34px; bottom: -9px; width: 14px; height: 14px;
-    background: #fff; border-right: 2px solid #e8a06a; border-bottom: 2px solid #e8a06a;
-    transform: rotate(45deg); border-bottom-right-radius: 3px;
+    content: ''; position: absolute; left: 40px; bottom: -8px; width: 13px; height: 13px;
+    background: #fff; border-right: 2px solid #f0b98a; border-bottom: 2px solid #f0b98a;
+    transform: rotate(45deg); border-bottom-right-radius: 5px;
   }
   .dv-row {
     position: relative; display: flex; align-items: center; gap: 10px;
@@ -58,20 +59,21 @@
   .all-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 12px; align-items: center; }
   .all-label { font-size: 11.5px; color: #b08a68; font-weight: 700; margin-right: 2px; }
   .flagged { border: 3px solid #f2762e !important; }
-  .flag { position: absolute; top: -11px; right: 12px; width: 24px; height: 24px; z-index: 2; filter: drop-shadow(0 1px 1px rgba(180,85,31,.35)); }
+  .card.flagged { margin-top: 16px; }
+  .flag { position: absolute; top: -21px; right: 14px; width: 27px; height: 27px; z-index: 2; filter: drop-shadow(0 1px 1px rgba(180,85,31,.35)); }
+  .flag-sm { position: absolute; top: -13px; right: -5px; width: 19px; height: 19px; z-index: 2; filter: drop-shadow(0 1px 1px rgba(180,85,31,.35)); }
+  .booked-tag {
+    position: absolute; top: 12px; right: 14px; z-index: 2;
+    background: #f2762e; color: #fff; font-size: 11px; font-weight: 800;
+    border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+  }
   .side-col { width: 112px; flex: none; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
   .hand-wrap { position: relative; }
   .hand-wrap .hand-btn { width: 100%; justify-content: center; padding: 8px 6px; font-size: 11.5px; }
   .koreru {
-    position: absolute; top: -13px; right: -2px; z-index: 3;
-    background: #fff; border: 1.5px solid #f2762e; color: #f2762e;
-    font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px;
-    transform: rotate(-5deg); box-shadow: 2px 2px 0 #ffe3c4; white-space: nowrap;
-  }
-  .koreru::after {
-    content: ''; position: absolute; left: 12px; bottom: -5px; width: 7px; height: 7px;
-    background: #fff; border-right: 1.5px solid #f2762e; border-bottom: 1.5px solid #f2762e;
-    transform: rotate(45deg);
+    position: absolute; top: -17px; left: 50%; z-index: 3;
+    color: #f2762e; font-size: 12.5px; font-weight: 800; white-space: nowrap;
+    transform: translateX(-50%) rotate(-3deg);
   }
   .sec-head { display: flex; align-items: center; gap: 10px; margin: 22px 0 14px; }
   .sec-head h2 { font-size: 14.5px; font-weight: 700; color: #6b4a2f; white-space: nowrap; }
@@ -81,11 +83,12 @@
   }
   .sec-head .rule { flex: 1; height: 1px; background: #f0dcc4; }
   .dates {
-    display: flex; gap: 7px; overflow-x: auto; padding: 4px 2px 10px;
+    display: flex; gap: 7px; overflow-x: auto; padding: 16px 6px 10px 2px;
     -webkit-overflow-scrolling: touch; scrollbar-width: none;
   }
   .dates::-webkit-scrollbar { display: none; }
   .date-chip {
+    position: relative;
     flex: none; text-align: center; padding: 8px 11px; border-radius: 12px;
     border: 1px solid #f0c9a8; background: #fff8f1; color: #a97c50;
     cursor: pointer; -webkit-tap-highlight-color: transparent; line-height: 1.3;
@@ -162,9 +165,7 @@
   </div>
 
   <div id="pane-cand">
-    <div class="bubble">まず行ける日に投票してね。その日の中で行きたいレッスンを選んでね（何個でもOK、あとから変更もできるよ）。どれでもいいときは「全部」でまとめて選べるよ。旗が立ったら一緒に予約しよう。</div>
-    <div class="sec-head"><h2>行ける日</h2><div class="rule"></div></div>
-    <div id="date-votes"></div>
+    <div class="bubble">いけるレッスン教えてね！</div>
     <div class="sec-head"><h2>レッスン</h2><div class="rule"></div></div>
     <div class="dates" id="dates"></div>
     <div class="all-row" id="all-row"></div>
@@ -172,7 +173,7 @@
   </div>
 
   <div id="pane-mine" class="hidden">
-    <div class="bubble">来れそうなレッスンがあったら、名前のボタンを押して教えてね。</div>
+    <div class="bubble">来れそうなレッスンがあったら<br>ボタンを押して教えてね</div>
     <div class="sec-head"><h2>今後の予約</h2><span class="count" id="upcoming-count"></span><div class="rule"></div></div>
     <div id="upcoming"></div>
     <div class="sec-head"><h2>最近の受講</h2><span class="count" id="recent-count"></span><div class="rule"></div></div>
@@ -194,6 +195,7 @@
   var HAND_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.2" y="3.4" width="2.3" height="7.6" rx="1.15"/><rect x="9.2" y="2.4" width="2.3" height="8.6" rx="1.15"/><rect x="12.2" y="3" width="2.3" height="8" rx="1.15"/><rect x="15.2" y="4.4" width="2.3" height="6.6" rx="1.15"/><rect x="2.6" y="10.2" width="2.3" height="6.4" rx="1.15" transform="rotate(38 3.75 13.4)"/><path d="M5.6 10.6c.6 4.6 1.9 9.9 5.8 10.4 3.4.4 5.6-2.2 5.8-6.2l.3-4.2H5.6z"/></svg>';
   var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 6.5"/></svg>';
   var FLAG_SVG = '<span class="flag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 21.5V4" stroke="#b4551f" stroke-width="2.2" stroke-linecap="round"/><path d="M5.5 4.5c3.4-1.7 6.4 1.5 10.8.2v6.8c-4.4 1.3-7.4-1.9-10.8-.2z" fill="#f2762e"/></svg></span>';
+  var FLAG_SM_SVG = '<span class="flag-sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 21.5V4" stroke="#b4551f" stroke-width="2.2" stroke-linecap="round"/><path d="M5.5 4.5c3.4-1.7 6.4 1.5 10.8.2v6.8c-4.4 1.3-7.4-1.9-10.8-.2z" fill="#f2762e"/></svg></span>';
   var handStates = {};
   var voteStates = {};
   var dateStates = {};
@@ -251,7 +253,7 @@
       var key = lessonKey(r);
       html += '<div class="side-col">' + FRIENDS.map(function (name) {
         var on = handStates[name + '|' + key] === 'on';
-        return '<div class="hand-wrap">' + (on ? '<span class="koreru">これる！</span>' : '') +
+        return '<div class="hand-wrap">' + (on ? '<span class="koreru">\\これる！/</span>' : '') +
           '<button class="hand-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-on="' + (on ? '1' : '0') + '">' + HAND_SVG + esc(name) + '</button></div>';
       }).join('') + '</div>';
     }
@@ -269,11 +271,11 @@
     var n = voteCount(c);
     var flagged = (n === 3 || c.booked === '1');
     var chips = '';
-    if (c.booked === '1') chips += '<span class="chip booked">予約済み</span>';
     if (c.category) chips += '<span class="chip cat">' + esc(c.category) + '</span>';
     chips += intensityChip('強度' + c.intensity);
     if (c.status) chips += '<span class="chip wait">' + esc(c.status) + '</span>';
-    var html = '<div class="card v' + n + (flagged ? ' flagged' : '') + '">' + (flagged ? FLAG_SVG : '') + cardHead(c) +
+    var html = '<div class="card v' + n + (flagged ? ' flagged' : '') + '">' + (flagged ? FLAG_SVG : '') +
+      (c.booked === '1' ? '<span class="booked-tag">たつの予約済</span>' : '') + cardHead(c) +
       '<div class="chips">' + chips + '</div>' +
       '<div class="votes">' + PEOPLE.map(function (name) {
         var auto = (name === 'たてぃーの' && c.booked === '1');
@@ -288,28 +290,15 @@
       return new Date(c.date + 'T' + c.start + ':00') >= now;
     }).sort(function (a, b) { return (a.date + a.start) < (b.date + b.start) ? -1 : 1; });
   }
-  function renderDateVotes(dates, wd) {
-    document.getElementById('date-votes').innerHTML = dates.map(function (d) {
-      var key = '日付|' + d;
-      var n = PEOPLE.filter(function (name) { return dateStates[name + '|' + key] === 'on'; }).length;
-      var flagged = n === 3;
-      return '<div class="dv-row' + (n > 0 ? ' dv' + n : '') + (flagged ? ' flagged' : '') + '">' + (flagged ? FLAG_SVG : '') +
-        '<div class="dv-date">' + d.slice(5).replace('-', '/') + '<div class="wd">' + esc(wd[d]) + '曜日</div></div>' +
-        '<div class="dv-btns">' + PEOPLE.map(function (name) {
-          var on = dateStates[name + '|' + key] === 'on';
-          return '<button class="date-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-on="' + (on ? '1' : '0') + '">' + CHECK_SVG + esc(LABEL[name]) + '</button>';
-        }).join('') + '</div></div>';
-    }).join('');
-  }
   function renderCandidates() {
     var list = futureCands();
     var dates = [];
     var wd = {};
     list.forEach(function (c) { if (!wd[c.date]) { wd[c.date] = c.weekday; dates.push(c.date); } });
     if (!selectedDate || dates.indexOf(selectedDate) < 0) selectedDate = dates[0] || null;
-    renderDateVotes(dates, wd);
     document.getElementById('dates').innerHTML = dates.map(function (d) {
-      return '<button class="date-chip' + (d === selectedDate ? ' active' : '') + '" data-date="' + d + '"><div class="d1">' + d.slice(5).replace('-', '/') + '</div><div class="d2">' + esc(wd[d]) + '曜日</div></button>';
+      var dayAll3 = list.some(function (c) { return c.date === d && voteCount(c) === 3; });
+      return '<button class="date-chip' + (d === selectedDate ? ' active' : '') + '" data-date="' + d + '">' + (dayAll3 ? FLAG_SM_SVG : '') + '<div class="d1">' + d.slice(5).replace('-', '/') + '</div><div class="d2">' + esc(wd[d]) + '曜日</div></button>';
     }).join('');
     document.querySelectorAll('.date-chip').forEach(function (chip) {
       chip.onclick = function () { selectedDate = chip.getAttribute('data-date'); renderCandidates(); };
@@ -369,17 +358,6 @@
           setTimeout(loadStatus, 1500);
           btn.disabled = false;
         }).catch(function () { btn.disabled = false; });
-        renderCandidates();
-      };
-    });
-    document.querySelectorAll('.date-btn').forEach(function (btn) {
-      btn.onclick = function () {
-        var name = btn.getAttribute('data-name'), key = btn.getAttribute('data-key');
-        var next = btn.getAttribute('data-on') !== '1';
-        dateStates[name + '|' + key] = next ? 'on' : 'off';
-        postState(name, key, next).then(function () {
-          setTimeout(loadStatus, 1500);
-        }).catch(function () {});
         renderCandidates();
       };
     });
