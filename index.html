@@ -226,6 +226,10 @@
   }
   function lessonKey(r) { return r.date + ' ' + r.start + ' ' + r.lesson; }
   function candKey(c) { return '候補|' + c.date + ' ' + c.start + ' ' + c.lesson + '（' + c.store + '）'; }
+  function handKeyOf(c) { return c.date + ' ' + c.start + ' ' + c.lesson; }
+  function friendOn(name, c) {
+    return voteStates[name + '|' + candKey(c)] === 'on' || handStates[name + '|' + handKeyOf(c)] === 'on';
+  }
   function deriveCategory(r) {
     if (r.category) return r.category;
     var n = r.lesson || '';
@@ -264,10 +268,11 @@
       '<div class="chips">' + chips + '</div></div>';
     if (!isRecent) {
       var key = lessonKey(r);
+      var ckey = '候補|' + key + '（' + r.store + '）';
       html += '<div class="side-col">' + FRIENDS.map(function (name) {
-        var on = handStates[name + '|' + key] === 'on';
+        var on = handStates[name + '|' + key] === 'on' || voteStates[name + '|' + ckey] === 'on';
         return '<div class="hand-wrap"><div class="koreru-slot">' + (on ? '＼ これる！ ／' : '') + '</div>' +
-          '<button class="hand-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-on="' + (on ? '1' : '0') + '">' + FACES[name] + esc(name) + '</button></div>';
+          '<button class="hand-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-candkey="' + esc(ckey) + '" data-on="' + (on ? '1' : '0') + '">' + FACES[name] + esc(name) + '</button></div>';
       }).join('') + '</div>';
     }
     return html + '</div>';
@@ -276,7 +281,8 @@
     var key = candKey(c);
     return PEOPLE.filter(function (n) {
       if (n === 'たてぃーの' && c.booked === '1') return true;
-      return voteStates[n + '|' + key] === 'on';
+      if (n === 'たてぃーの') return voteStates[n + '|' + key] === 'on';
+      return friendOn(n, c);
     }).length;
   }
   function candCard(c) {
@@ -286,15 +292,15 @@
     var chips = '';
     if (c.category) chips += '<span class="chip cat">' + esc(c.category) + '</span>';
     chips += intensityChip('強度' + c.intensity);
-    if (c.status) chips += '<span class="chip wait">' + esc(c.status) + '</span>';
+    if (c.status && c.booked !== '1') chips += '<span class="chip wait">' + esc(c.status) + '</span>';
     var html = '<div class="card v' + n + (flagged ? ' flagged' : '') + (c.booked === '1' ? ' booked-card' : '') + '">' + (flagged ? FLAG_SVG : '') +
       (c.booked === '1' ? '<span class="booked-tag">たつの予約済</span>' : '') + cardHead(c) +
       '<div class="chips">' + chips + '</div></div>' +
       '<div class="side-col">' + PEOPLE.map(function (name) {
         var auto = (name === 'たてぃーの' && c.booked === '1');
-        var on = auto || voteStates[name + '|' + key] === 'on';
+        var on = auto || (name === 'たてぃーの' ? voteStates[name + '|' + key] === 'on' : friendOn(name, c));
         return '<div class="hand-wrap"><div class="koreru-slot">' + (on ? '＼ いける！ ／' : '') + '</div>' +
-          '<button class="vote-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-on="' + (on ? '1' : '0') + '"' + (auto ? ' disabled' : '') + '>' + FACES[name] + esc(LABEL[name]) + '</button></div>';
+          '<button class="vote-btn' + (on ? ' on' : '') + '" data-name="' + esc(name) + '" data-key="' + esc(key) + '" data-handkey="' + esc(handKeyOf(c)) + '" data-booked="' + (c.booked === '1' ? '1' : '0') + '" data-on="' + (on ? '1' : '0') + '"' + (auto ? ' disabled' : '') + '>' + FACES[name] + esc(LABEL[name]) + '</button></div>';
       }).join('') + '</div>';
     return html + '</div>';
   }
@@ -321,7 +327,7 @@
     document.getElementById('all-row').innerHTML = dayList.length
       ? '<span class="all-label">この日全部：</span>' + PEOPLE.map(function (name) {
           var votable = dayList.filter(function (c) { return !(name === 'たてぃーの' && c.booked === '1'); });
-          var allOn = votable.length > 0 && votable.every(function (c) { return voteStates[name + '|' + candKey(c)] === 'on'; });
+          var allOn = votable.length > 0 && votable.every(function (c) { return name === 'たてぃーの' ? voteStates[name + '|' + candKey(c)] === 'on' : friendOn(name, c); });
           return '<button class="all-btn' + (allOn ? ' on' : '') + '" data-all="' + esc(name) + '">' + FACES[name] + esc(LABEL[name]) + ' 全部</button>';
         }).join('')
       : '';
@@ -352,11 +358,14 @@
   function bindButtons() {
     document.querySelectorAll('.hand-btn').forEach(function (btn) {
       btn.onclick = function () {
-        var name = btn.getAttribute('data-name'), key = btn.getAttribute('data-key');
+        var name = btn.getAttribute('data-name'), key = btn.getAttribute('data-key'), ckey = btn.getAttribute('data-candkey');
         var next = btn.getAttribute('data-on') !== '1';
         handStates[name + '|' + key] = next ? 'on' : 'off';
+        if (ckey) voteStates[name + '|' + ckey] = next ? 'on' : 'off';
         if (lastRows) render(lastRows);
+        if (lastCands) renderCandidates();
         postState(name, key, next).then(function () {
+          if (ckey) postState(name, ckey, next);
           setTimeout(loadStatus, 1500);
         }).catch(function () {});
       };
@@ -365,14 +374,19 @@
       if (btn.disabled) return;
       btn.onclick = function () {
         var name = btn.getAttribute('data-name'), key = btn.getAttribute('data-key');
+        var hkey = btn.getAttribute('data-handkey'), booked = btn.getAttribute('data-booked') === '1';
         var next = btn.getAttribute('data-on') !== '1';
         btn.disabled = true;
         voteStates[name + '|' + key] = next ? 'on' : 'off';
+        var syncHand = booked && name !== 'たてぃーの' && hkey;
+        if (syncHand) handStates[name + '|' + hkey] = next ? 'on' : 'off';
         postState(name, key, next).then(function () {
+          if (syncHand) postState(name, hkey, next);
           setTimeout(loadStatus, 1500);
           btn.disabled = false;
         }).catch(function () { btn.disabled = false; });
         renderCandidates();
+        if (syncHand && lastRows) render(lastRows);
       };
     });
     document.querySelectorAll('.all-btn').forEach(function (btn) {
@@ -380,11 +394,16 @@
         var name = btn.getAttribute('data-all');
         var dayList = futureCands().filter(function (c) { return c.date === selectedDate; });
         var votable = dayList.filter(function (c) { return !(name === 'たてぃーの' && c.booked === '1'); });
-        var allOn = votable.length > 0 && votable.every(function (c) { return voteStates[name + '|' + candKey(c)] === 'on'; });
+        var allOn = votable.length > 0 && votable.every(function (c) { return name === 'たてぃーの' ? voteStates[name + '|' + candKey(c)] === 'on' : friendOn(name, c); });
         var target = !allOn;
         votable.forEach(function (c, i) {
           voteStates[name + '|' + candKey(c)] = target ? 'on' : 'off';
-          setTimeout(function () { postState(name, candKey(c), target); }, i * 150);
+          var syncHand = c.booked === '1' && name !== 'たてぃーの';
+          if (syncHand) handStates[name + '|' + handKeyOf(c)] = target ? 'on' : 'off';
+          setTimeout(function () {
+            postState(name, candKey(c), target);
+            if (syncHand) postState(name, handKeyOf(c), target);
+          }, i * 150);
         });
         setTimeout(loadStatus, votable.length * 150 + 1500);
         renderCandidates();
